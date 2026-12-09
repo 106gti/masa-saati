@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Masa Saati</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Saat">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#04060f">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:#04060f;touch-action:manipulation}
+body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;color:#fff}
+button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit;outline:none}
+#sky,#fx,#dim{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%}
+#fx{pointer-events:none}
+#dim{background:#000;opacity:0;pointer-events:none;transition:opacity .8s;z-index:5}
+#app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;
+ padding:4vmin 6vmin;padding:calc(env(safe-area-inset-top) + 4vmin) 6vmin calc(env(safe-area-inset-bottom) + 4vmin);
+ text-shadow:0 1px 14px rgba(0,0,0,.28);transition:color 2s}
+.night #app{color:rgba(255,236,210,.9)}
+#top{display:flex;justify-content:space-between;align-items:flex-start}
+#date{font-size:4.8vmin;font-weight:400}
+#city{font-size:3.4vmin;opacity:.65;margin-top:.8vmin}
+#tr{display:flex;align-items:center}
+#moon{font-size:6vmin;margin-right:3vmin}
+#mbtn{width:11vmin;height:11vmin;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);font-size:5.5vmin}
+#mbtn.live{background:#fff;color:#0b1330;text-shadow:none;animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%{box-shadow:0 0 0 3vmin rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+#mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#time{display:flex;align-items:flex-end;line-height:1}
+#hm{font-size:30vw;font-weight:100;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#hm i{font-style:normal;position:relative;top:-.04em;transition:opacity .5s}
+#hm i.o{opacity:.2}
+#sec{font-size:6vw;font-weight:300;opacity:.5;margin:0 0 3vw 1.5vw;font-variant-numeric:tabular-nums}
+#now{margin-top:6vmin}
+.row{display:flex;align-items:center;justify-content:center}
+#ico{font-size:14vmin;margin-right:3vmin;text-shadow:none}
+#temp{font-size:17vmin;font-weight:200;line-height:1}
+#cond{font-size:4.8vmin;font-weight:400;margin-top:1vmin}
+#more{font-size:3.4vmin;opacity:.72;line-height:1.55;margin-top:1.4vmin}
+#days{display:flex;border-top:1px solid rgba(255,255,255,.18);padding-top:2.4vmin}
+.dy{flex:1;text-align:center;font-size:3.5vmin;line-height:1.45}
+.dy b{display:block;font-weight:500}
+.dy span{display:block;font-size:5.4vmin;text-shadow:none}
+.dy em{font-style:normal}
+.dy u{text-decoration:none;opacity:.55}
+@media (orientation:landscape){
+ #hm{font-size:38vh}#sec{font-size:7vh;margin-bottom:3.5vh}
+ #mid{flex-direction:row;justify-content:space-between}
+ #now{margin:0;text-align:right}.row{justify-content:flex-end}
+}
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:10;max-height:80%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+ padding:4vmin 5vmin 6vmin;background:rgba(8,11,24,.95);border-radius:5vmin 5vmin 0 0;
+ transform:translateY(105%);transition:transform .35s;color:#fff}
+#panel.open{transform:none}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3vmin}
+#rn{font-size:5vmin;font-weight:500}
+#rs{font-size:3.5vmin;opacity:.6;margin-top:.8vmin}
+#x{border:0;background:none;font-size:6vmin;padding:1vmin 2vmin}
+.ctl{display:flex;align-items:center;margin-bottom:3vmin}
+.big{width:15vmin;height:15vmin;border-radius:50%;border:0;background:#fff;color:#0b1330;font-size:6vmin;margin-right:4vmin}
+.chip{display:inline-block;margin:0 1.6vmin 1.6vmin 0;padding:2vmin 3.6vmin;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);font-size:3.7vmin}
+.chip.on{background:#fff;color:#0b1330;border-color:#fff}
+.ft{margin-top:1.5vmin}.ft .chip{font-size:3.2vmin;opacity:.8}
+.hint{font-size:3vmin;opacity:.45;margin-top:2vmin}
+#bulkbox{display:none;margin-top:2vmin}
+#bulkbox.open{display:block}
+#bulk{width:100%;height:24vmin;padding:2vmin;border-radius:2vmin;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);
+ color:#fff;font:3.3vmin/1.4 -apple-system,Helvetica,Arial,sans-serif;-webkit-user-select:text;user-select:text;-webkit-appearance:none;outline:none}
+#bulkgo{margin-top:1.6vmin}
+#toast{position:fixed;left:50%;bottom:12vmin;transform:translateX(-50%);z-index:20;padding:2vmin 4vmin;border-radius:99px;
+ background:rgba(0,0,0,.65);font-size:3.6vmin;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<canvas id="fx"></canvas>
+<div id="dim"></div>
+<div id="app">
+ <div id="top">
+  <div><div id="date"></div><div id="city"></div></div>
+  <div id="tr"><span id="moon"></span><button id="mbtn">♪</button></div>
+ </div>
+ <div id="mid">
+  <div id="time"><div id="hm">00<i>:</i>00</div><div id="sec">00</div></div>
+  <div id="now">
+   <div class="row"><span id="ico"></span><span id="temp"></span></div>
+   <div id="cond">Hava durumu yükleniyor…</div>
+   <div id="more"></div>
+  </div>
+ </div>
+ <div id="days"></div>
+</div>
+<div id="panel">
+ <div class="ph"><div><div id="rn">—</div><div id="rs">Bir radyo seçin</div></div><button id="x">✕</button></div>
+ <div class="ctl"><button id="pp" class="big"></button><button id="slp" class="chip">💤 Kapalı</button></div>
+ <div id="chips"></div>
+ <div class="ft"><button id="add" class="chip">+ Radyo ekle</button><button id="bk" class="chip">Liste yapıştır</button><button id="clr" class="chip">Eklenenleri sil</button></div>
+ <div id="bulkbox"><textarea id="bulk" placeholder="Her satıra bir radyo:&#10;Power Türk | https://…/stream&#10;(M3U listesi de yapıştırılabilir)"></textarea><button id="bulkgo" class="chip">Listeye ekle</button></div>
+ <p class="hint">Ses seviyesi: telefonun yan tuşları. Saate dokunursanız parlaklık değişir.</p>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+var q=new URLSearchParams(location.search);
+var LAT=parseFloat(q.get('lat'))||41.0082,LON=parseFloat(q.get('lon'))||28.9784,CITY=q.get('sehir')||'İstanbul';
+var GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],GK=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+var PLAY='\u25B6\uFE0E',PAUSE='\u275A\u275A';
+function $(i){return document.getElementById(i)}
+function p2(n){return(n<10?'0':'')+n}
+function hm(m){return p2(Math.floor(m/60))+':'+p2(m%60)}
+function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function toast(t){var e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.opacity=0},1800)}
+
+/* ---------- Gökyüzü ---------- */
+function hx(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
+function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+function rgb(c){return'rgb('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+')'}
+function desat(c,f){var l=c[0]*.3+c[1]*.59+c[2]*.11;return mix(c,[l,l,l],f)}
+var PN=[hx('#04060f'),hx('#0b1533')],PW=[hx('#2c2a5c'),hx('#e07a6b')],PD=[hx('#1b5ea8'),hx('#73bcf0')],PS=[hx('#2d2058'),hx('#f08a5d')];
+var D=null,SR=435,SS=1010,NIGHT=false,CODE=0,dimI=-1;
+function isRain(c){return(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95}
+function isSnow(c){return(c>=71&&c<=77)||c===85||c===86}
+function skyCols(m){
+ var P=[[SR-80,PN],[SR-10,PW],[SR+60,PD],[SS-60,PD],[SS,PS],[SS+70,PN]];
+ if(m<=P[0][0]||m>=P[5][0])return PN;
+ for(var i=0;i<5;i++)if(m<P[i+1][0]){var t=(m-P[i][0])/(P[i+1][0]-P[i][0]);return[mix(P[i][1][0],P[i+1][1][0],t),mix(P[i][1][1],P[i+1][1][1],t)]}
+ return PN}
+function sky(){
+ var n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60,c=skyCols(m);
+ NIGHT=m<SR-20||m>SS+30;
+ var w=CODE>=95?.7:(isRain(CODE)||isSnow(CODE))?.6:(CODE===45||CODE===48)?.65:CODE===3?.5:CODE===2?.2:0;
+ var t=desat(c[0],w),b=desat(c[1],w);
+ if(CODE>=95){t=mix(t,[0,0,0],.35);b=mix(b,[0,0,0],.35)}
+ $('sky').style.background='linear-gradient(to bottom,'+rgb(t)+','+rgb(b)+')';
+ document.body.className=NIGHT?'night':'';
+ $('dim').style.opacity=dimI>=0?[0,.45,.75][dimI]:(NIGHT?.3:0);
+}
+
+/* ---------- Hava durumu ---------- */
+function wx(c,n){
+ if(c===0)return['Açık',n?'🌙':'☀️'];
+ if(c===1)return['Çoğunlukla açık',n?'🌙':'🌤️'];
+ if(c===2)return['Parçalı bulutlu',n?'☁️':'⛅'];
+ if(c===3)return['Kapalı','☁️'];
+ if(c===45||c===48)return['Sisli','🌫️'];
+ if(c>=51&&c<=57)return['Çisenti','🌦️'];
+ if(c>=61&&c<=67)return[c===65?'Şiddetli yağmur':'Yağmurlu','🌧️'];
+ if(isSnow(c))return['Karlı','🌨️'];
+ if(c>=80&&c<=82)return['Sağanak yağış','🌧️'];
+ if(c>=95)return['Gök gürültülü fırtına','⛈️'];
+ return['—','🌡️']}
+function paintWx(){
+ var c=D.current,d=D.daily;CODE=c.weather_code;
+ var a=d.sunrise[0].split('T')[1].split(':'),b=d.sunset[0].split('T')[1].split(':');
+ SR=parseInt(a[0],10)*60+parseInt(a[1],10);SS=parseInt(b[0],10)*60+parseInt(b[1],10);
+ sky();
+ var w=wx(CODE,NIGHT);
+ $('ico').textContent=w[1];$('temp').textContent=Math.round(c.temperature_2m)+'°';$('cond').textContent=w[0];
+ $('more').innerHTML='Hissedilen '+Math.round(c.apparent_temperature)+'° · Nem %'+Math.round(c.relative_humidity_2m)+
+  '<br>Rüzgâr '+Math.round(c.wind_speed_10m)+' km/sa · Yağış %'+(d.precipitation_probability_max[0]||0)+
+  '<br>🌅 '+hm(SR)+'&nbsp;&nbsp; 🌇 '+hm(SS);
+ var h='';
+ for(var i=0;i<d.time.length;i++){
+  var p=d.time[i].split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);
+  h+='<div class="dy"><b>'+(i?GK[dt.getDay()]:'Bugün')+'</b><span>'+wx(d.weather_code[i],false)[1]+'</span><em>'+
+   Math.round(d.temperature_2m_max[i])+'° <u>'+Math.round(d.temperature_2m_min[i])+'°</u></em></div>';
+ }
+ $('days').innerHTML=h;
+}
+var rt=0;
+function fail(t){
+ if(!D){$('cond').textContent='Hava durumu alınamadı (yeniden denemek için dokunun)';$('more').textContent=t}
+ clearTimeout(rt);rt=setTimeout(load,30000);
+}
+function load(){
+ var u='https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+
+  '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m'+
+  '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=5';
+ var x=new XMLHttpRequest();
+ x.open('GET',u);x.timeout=15000;
+ x.onload=function(){
+  var j;
+  try{j=JSON.parse(x.responseText)}catch(e){return fail('Yanıt okunamadı (HTTP '+x.status+')')}
+  if(!j||!j.current||!j.daily)return fail('Sunucu hata döndürdü: '+((j&&j.reason)||x.status));
+  try{D=j;paintWx();clearTimeout(rt)}catch(e){D=null;fail('Ekran hatası: '+e.message)}
+ };
+ x.onerror=function(){fail('Bağlantı kurulamadı. Sayfa Safari\'de bir adresten (http://…) mi açıldı?')};
+ x.ontimeout=function(){fail('Zaman aşımı, sunucudan yanıt gelmedi')};
+ x.send();
+}
+$('cond').onclick=function(){load()};
+
+/* ---------- Efektler: yıldız, yağmur, kar, kayan yıldız ---------- */
+var cv=$('fx'),cx=cv.getContext('2d'),W,H,DPR=Math.min(window.devicePixelRatio||1,2);
+var stars=[],drops=[],flakes=[],sh=null,nextSh=6000,last=0,R=Math.random;
+function seed(){
+ var i;stars=[];drops=[];flakes=[];
+ for(i=0;i<70;i++)stars.push({x:R()*W,y:R()*H*.75,r:.5+R()*1.2,p:R()*6.28,s:.5+R()*1.5});
+ for(i=0;i<70;i++)drops.push({x:R()*W*1.2,y:R()*H,l:9+R()*11,v:9+R()*7});
+ for(i=0;i<60;i++)flakes.push({x:R()*W,y:R()*H,r:1+R()*2.2,v:.5+R()*1,d:R()*6.28});
+}
+function size(){W=window.innerWidth;H=window.innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);seed()}
+function frame(t){
+ requestAnimationFrame(frame);
+ if(t-last<40)return;last=t;
+ cx.globalAlpha=1;cx.clearRect(0,0,W,H);
+ var i,o;
+ if(NIGHT&&CODE<=2){
+  cx.fillStyle='#fff';
+  for(i=0;i<stars.length;i++){o=stars[i];cx.globalAlpha=.45+.35*Math.sin(t/900*o.s+o.p);cx.beginPath();cx.arc(o.x,o.y,o.r,0,6.283);cx.fill()}
+  if(!sh&&t>nextSh)sh={x:W*(.3+R()*.6),y:H*R()*.3,vx:-9,vy:4.5,l:1};
+  if(sh){cx.globalAlpha=sh.l;cx.strokeStyle='#fff';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(sh.x,sh.y);cx.lineTo(sh.x-sh.vx*7,sh.y-sh.vy*7);cx.stroke();
+   sh.x+=sh.vx;sh.y+=sh.vy;sh.l-=.025;if(sh.l<=0){sh=null;nextSh=t+15000+R()*30000}}
+  cx.globalAlpha=1;
+ }
+ if(isRain(CODE)){
+  cx.strokeStyle='rgba(185,210,255,.5)';cx.lineWidth=1.2;cx.beginPath();
+  for(i=0;i<drops.length;i++){o=drops[i];cx.moveTo(o.x,o.y);cx.lineTo(o.x-o.l*.2,o.y+o.l);o.y+=o.v;o.x-=o.v*.2;
+   if(o.y>H){o.y=-o.l;o.x=R()*W*1.2}}
+  cx.stroke();
+ }
+ if(isSnow(CODE)){
+  cx.fillStyle='rgba(255,255,255,.85)';
+  for(i=0;i<flakes.length;i++){o=flakes[i];o.y+=o.v;o.x+=Math.sin(t/1200+o.d)*.5;
+   if(o.y>H){o.y=-4;o.x=R()*W}cx.beginPath();cx.arc(o.x,o.y,o.r,0,6.283);cx.fill()}
+ }
+}
+
+/* ---------- Ay evresi ---------- */
+function moon(){
+ var P=29.530588853,d=(Date.now()-Date.UTC(2000,0,6,18,14))/864e5,ph=((d%P)+P)%P,i=Math.floor(ph/P*8+.5)%8;
+ return['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'][i]}
+
+/* ---------- Radyo ---------- */
+var ST=[
+ {n:'Radyo FG',u:'https://edge1.radyotvonline.net/shoutcast/play/fg'},
+ {n:'Joy FM',u:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FM128AAC.aac?/;stream.mp3'},
+ {n:'Joy Türk',u:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK128AAC.aac?ttag=G:f,m,AG:1,2,SES:1,2,OC:1,3,6,7,INT:2,5,6,CH:3?/;stream.mp3'},
+ {n:'Metro FM',u:'https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM128AAC.aac?/;stream.mp3'},
+ {n:'Power FM',u:'https://live.powerapp.com.tr/powerfmadver/256/playlist.m3u8'},
+ {n:'Power Türk',u:'https://live.powerapp.com.tr/powerturk/256/playlist.m3u8'},
+ {n:'Best FM',u:'https://officialbestfm.radyotvonline.net/bestfmofficial?/;stream.mp3'},
+ {n:'Power TV (video yayını)',u:'https://livetv.powerapp.com.tr/powerTV/powerhd.smil/playlists.m3u8'}
+];
+var custom=[],cur=0,on=false,au=new Audio(),slI=0,slEnd=0,SL=[0,15,30,60];
+try{custom=JSON.parse(localStorage.getItem('rs')||'[]');cur=parseInt(localStorage.getItem('last'),10)||0}catch(e){}
+function all(){return ST.concat(custom)}
+if(cur>=all().length)cur=0;
+au.preload='none';
+function stat(t){$('rs').textContent=t}
+function label(){
+ var s=all()[cur];
+ $('pp').textContent=on?PAUSE:PLAY;$('mbtn').className=on?'live':'';
+ $('city').textContent=CITY+(on?'  ·  ♪ '+s.n:'');$('rn').textContent=s.n;
+}
+function render(){
+ var box=$('chips');box.innerHTML='';
+ all().forEach(function(s,i){
+  var b=document.createElement('button');b.className='chip'+(i===cur?' on':'');b.textContent=s.n;
+  b.onclick=function(){cur=i;sv('last',i);start();render()};box.appendChild(b);
+ });
+ label();
+}
+function start(){
+ on=true;stat('Bağlanıyor…');au.src=all()[cur].u;
+ var p=au.play();
+ if(p&&p.catch)p.catch(function(e){if(e&&e.name==='AbortError')return;on=false;stat('Yayın açılamadı');label()});
+ label();
+}
+function stop(){on=false;au.pause();au.removeAttribute('src');au.load();stat('Durdu');label()}
+au.onplaying=function(){stat('Çalıyor')};
+au.onwaiting=function(){if(on)stat('Tampon dolduruluyor…')};
+au.onerror=function(){if(on&&au.getAttribute('src')){on=false;stat('Yayın açılamadı');label()}};
+$('pp').onclick=function(){on?stop():start()};
+$('mbtn').onclick=function(){$('panel').classList.toggle('open')};
+$('x').onclick=function(){$('panel').classList.remove('open')};
+$('slp').onclick=function(){slI=(slI+1)%4;slEnd=SL[slI]?Date.now()+SL[slI]*60000:0;$('slp').textContent='💤 '+(SL[slI]?SL[slI]+' dk':'Kapalı')};
+$('add').onclick=function(){
+ var n=prompt('Radyo adı:');if(!n)return;
+ var u=prompt('Yayın adresi (mp3/aac akışı, https://…):');if(!u||!/^https?:\/\//.test(u))return;
+ if(location.protocol==='https:'&&/^http:/.test(u)){alert('Bu sayfa https ile açıldığı için http:// adresleri çalışmaz.');return}
+ custom.push({n:n,u:u});sv('rs',JSON.stringify(custom));cur=all().length-1;sv('last',cur);start();render();
+};
+$('clr').onclick=function(){custom=[];sv('rs','[]');cur=0;sv('last',0);render()};
+$('time').onclick=function(){
+ dimI++;if(dimI>2)dimI=-1;sky();
+ toast(['Parlaklık: otomatik','Parlaklık: normal','Parlaklık: kısık','Parlaklık: çok kısık'][dimI+1]);
+};
+
+function parseList(t){
+ var L=t.split(/\r?\n/),out=[],nm='',i,s,m,u,n;
+ for(i=0;i<L.length;i++){
+  s=L[i].trim();if(!s)continue;
+  if(s.indexOf('#EXTINF')===0){nm=s.substr(s.indexOf(',')+1).trim();continue}
+  if(s.charAt(0)==='#')continue;
+  m=s.match(/https?:\/\/\S+/);if(!m)continue;
+  u=m[0];n=s.replace(u,'').replace(/^[\s|,;\-–]+|[\s|,;\-–]+$/g,'')||nm||u.split('/')[2];
+  out.push({n:n,u:u});nm='';
+ }
+ return out}
+$('bk').onclick=function(){$('bulkbox').classList.toggle('open')};
+$('bulkgo').onclick=function(){
+ var l=parseList($('bulk').value),ok=[],bad=0,i,have=all().map(function(s){return s.u});
+ for(i=0;i<l.length;i++){
+  if(location.protocol==='https:'&&/^http:/.test(l[i].u)){bad++;continue}
+  if(have.indexOf(l[i].u)>-1)continue;
+  have.push(l[i].u);ok.push(l[i]);
+ }
+ custom=custom.concat(ok);sv('rs',JSON.stringify(custom));render();
+ $('bulk').value='';$('bulkbox').classList.remove('open');
+ toast(ok.length+' radyo eklendi'+(bad?' ('+bad+' http adresi atlandı)':''));
+};
+
+/* ---------- Saat ---------- */
+var first=true;
+function tick(){
+ var n=new Date(),s=n.getSeconds();
+ $('hm').innerHTML=p2(n.getHours())+'<i'+(s%2?' class="o"':'')+'>:</i>'+p2(n.getMinutes());
+ $('sec').textContent=p2(s);
+ if(first||s%15===0)sky();
+ if(first||s===0){$('date').textContent=GUN[n.getDay()]+', '+n.getDate()+' '+AY[n.getMonth()];$('moon').textContent=moon()}
+ if(slEnd){
+  var r=slEnd-Date.now();
+  if(r<=0){slEnd=0;slI=0;stop();$('slp').textContent='💤 Kapalı'}
+  else $('slp').textContent='💤 '+Math.ceil(r/60000)+' dk';
+ }
+ first=false;
+}
+window.addEventListener('resize',size);
+size();render();tick();load();
+setInterval(tick,1000);
+setInterval(load,15*60*1000);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
