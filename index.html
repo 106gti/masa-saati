@@ -28,7 +28,8 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 #tr{display:flex;align-items:center}
 #moon{font-size:6vmin;margin-right:3vmin}
 #mbtn{width:11vmin;height:11vmin;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);font-size:5.5vmin}
-#mbtn.live{background:#fff;color:#0b1330;text-shadow:none;animation:pulse 2.4s infinite}
+#mbtn.live{background:#fff;color:#0b1330;text-shadow:none;-webkit-animation:pulse 2.4s infinite;animation:pulse 2.4s infinite}
+@-webkit-keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%{box-shadow:0 0 0 3vmin rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%{box-shadow:0 0 0 3vmin rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
 #mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #time{display:flex;align-items:flex-end;line-height:1}
@@ -55,8 +56,8 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 }
 #panel{position:fixed;left:0;right:0;bottom:0;z-index:10;max-height:80%;overflow-y:auto;-webkit-overflow-scrolling:touch;
  padding:4vmin 5vmin 6vmin;background:rgba(8,11,24,.95);border-radius:5vmin 5vmin 0 0;
- transform:translateY(105%);transition:transform .35s;color:#fff}
-#panel.open{transform:none}
+ -webkit-transform:translateY(105%);transform:translateY(105%);-webkit-transition:-webkit-transform .35s;transition:transform .35s;color:#fff}
+#panel.open{-webkit-transform:none;transform:none}
 .ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3vmin}
 #rn{font-size:5vmin;font-weight:500}
 #rs{font-size:3.5vmin;opacity:.6;margin-top:.8vmin}
@@ -72,7 +73,7 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 #bulk{width:100%;height:24vmin;padding:2vmin;border-radius:2vmin;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);
  color:#fff;font:3.3vmin/1.4 -apple-system,Helvetica,Arial,sans-serif;-webkit-user-select:text;user-select:text;-webkit-appearance:none;outline:none}
 #bulkgo{margin-top:1.6vmin}
-#toast{position:fixed;left:50%;bottom:12vmin;transform:translateX(-50%);z-index:20;padding:2vmin 4vmin;border-radius:99px;
+#toast{position:fixed;left:50%;bottom:12vmin;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:20;padding:2vmin 4vmin;border-radius:99px;
  background:rgba(0,0,0,.65);font-size:3.6vmin;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 </style>
 </head>
@@ -106,8 +107,8 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 <div id="toast"></div>
 <script>
 (function(){
-var q=new URLSearchParams(location.search);
-var LAT=parseFloat(q.get('lat'))||41.0082,LON=parseFloat(q.get('lon'))||28.9784,CITY=q.get('sehir')||'İstanbul';
+function qp(k){var m=location.search.match(new RegExp('[?&]'+k+'=([^&]*)'));return m?decodeURIComponent(m[1].replace(/\+/g,' ')):null}
+var LAT=parseFloat(qp('lat'))||41.0082,LON=parseFloat(qp('lon'))||28.9784,CITY=qp('sehir')||'İstanbul';
 var GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],GK=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 var PLAY='\u25B6\uFE0E',PAUSE='\u275A\u275A';
