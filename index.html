@@ -26,7 +26,8 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 #date{font-size:4.8vmin;font-weight:400}
 #city{font-size:3.4vmin;opacity:.65;margin-top:.8vmin}
 #tr{display:flex;align-items:center}
-#moon{font-size:6vmin;margin-right:3vmin}
+#moon{margin-right:3vmin}
+#moon svg{display:block;width:6.5vmin;height:6.5vmin}
 #mbtn{width:11vmin;height:11vmin;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);font-size:5.5vmin}
 #mbtn.live{background:#fff;color:#0b1330;text-shadow:none;-webkit-animation:pulse 2.4s infinite;animation:pulse 2.4s infinite}
 @-webkit-keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%{box-shadow:0 0 0 3vmin rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
@@ -235,8 +236,9 @@ function frame(t){
 
 /* ---------- Ay evresi ---------- */
 function moon(){
- var P=29.530588853,d=(Date.now()-Date.UTC(2000,0,6,18,14))/864e5,ph=((d%P)+P)%P,i=Math.floor(ph/P*8+.5)%8;
- return['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'][i]}
+ var P=29.530588853,d=(Date.now()-Date.UTC(2000,0,6,18,14))/864e5,f=(((d%P)+P)%P)/P;
+ var k=Math.cos(f*6.2832),rx=Math.abs(k)*10,w=f<.5,sw=w?(k>0?0:1):(k>0?1:0);
+ return'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,.18)"/><path d="M12 2A10 10 0 0 '+(w?1:0)+' 12 22A'+rx.toFixed(2)+' 10 0 0 '+sw+' 12 2Z" fill="#ffecd2"/></svg>'}
 
 /* ---------- Radyo ---------- */
 var ST=[
@@ -325,7 +327,7 @@ function tick(){
  $('hm').innerHTML=p2(n.getHours())+'<i'+(s%2?' class="o"':'')+'>:</i>'+p2(n.getMinutes());
  $('sec').textContent=p2(s);
  if(first||s%15===0)sky();
- if(first||s===0){$('date').textContent=GUN[n.getDay()]+', '+n.getDate()+' '+AY[n.getMonth()];$('moon').textContent=moon()}
+ if(first||s===0){$('date').textContent=GUN[n.getDay()]+', '+n.getDate()+' '+AY[n.getMonth()];$('moon').innerHTML=moon()}
  if(slEnd){
   var r=slEnd-Date.now();
   if(r<=0){slEnd=0;slI=0;stop();$('slp').textContent='💤 Kapalı'}
