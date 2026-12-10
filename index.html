@@ -26,7 +26,7 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 .night #app{color:rgba(255,236,210,.9)}
 #top{display:flex;justify-content:space-between;align-items:flex-start}
 #date{font-size:4.8vmin;font-weight:400}
-#city{font-size:3.4vmin;opacity:.65;margin-top:.8vmin}
+#city{font-size:3.4vmin;opacity:.65;margin-top:.8vmin;padding:1vmin 3vmin 1vmin 0}
 #tr{display:flex;align-items:center}
 #fsb{display:none;align-items:center;justify-content:center;width:11vmin;height:11vmin;margin-right:2.5vmin;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
 #fsb svg{width:5.4vmin;height:5.4vmin}
@@ -116,7 +116,10 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 <script>
 (function(){
 function qp(k){var m=location.search.match(new RegExp('[?&]'+k+'=([^&]*)'));return m?decodeURIComponent(m[1].replace(/\+/g,' ')):null}
+var FIXED=!!(qp('lat')&&qp('lon'));
 var LAT=parseFloat(qp('lat'))||41.0082,LON=parseFloat(qp('lon'))||28.9784,CITY=qp('sehir')||'İstanbul';
+var LOC=null;try{LOC=JSON.parse(localStorage.getItem('loc')||'null')}catch(e){}
+if(!FIXED&&LOC&&LOC.lat){LAT=LOC.lat;LON=LOC.lon;CITY=LOC.name||'Konumum'}
 var GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],GK=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 var PLAY='\u25B6\uFE0E',PAUSE='\u275A\u275A';
@@ -386,8 +389,33 @@ function tick(){
  }
  first=false;
 }
+/* ---------- Konum ---------- */
+function setCity(n){CITY=n;label()}
+function place(la,lo){
+ var x=new XMLHttpRequest();
+ x.open('GET','https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+lo+'&localityLanguage=tr');
+ x.timeout=10000;
+ x.onload=function(){try{var j=JSON.parse(x.responseText),n=j.city||j.locality||j.principalSubdivision;
+  if(n){LOC.name=n;sv('loc',JSON.stringify(LOC));setCity(n)}}catch(e){}};
+ x.send();
+}
+function locate(force){
+ if(FIXED||!navigator.geolocation)return;
+ if(!force&&LOC&&LOC.t&&Date.now()-LOC.t<216e5)return;
+ navigator.geolocation.getCurrentPosition(function(p){
+  var la=Math.round(p.coords.latitude*1000)/1000,lo=Math.round(p.coords.longitude*1000)/1000;
+  var moved=!LOC||Math.abs(la-LAT)>.05||Math.abs(lo-LON)>.05;
+  LAT=la;LON=lo;
+  LOC={lat:la,lon:lo,name:(!moved&&LOC&&LOC.name)||'Konumum',t:Date.now()};
+  sv('loc',JSON.stringify(LOC));
+  if(moved||force){setCity(LOC.name);load()}
+  if(moved||LOC.name==='Konumum')place(la,lo);
+  if(force)toast('Konum güncellendi');
+ },function(){if(force)toast('Konum alınamadı, kayıtlı konum kullanılıyor')},{timeout:12000,maximumAge:36e5});
+}
+$('city').onclick=function(){if(FIXED){toast('Konum adresle sabitlenmiş');return}locate(true)};
 window.addEventListener('resize',size);
-size();render();tick();load();
+size();render();tick();load();locate(false);
 setInterval(tick,1000);
 setInterval(load,15*60*1000);
 requestAnimationFrame(frame);
