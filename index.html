@@ -55,6 +55,21 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 .dy span{display:block;font-size:5.4vmin;text-shadow:none}
 .dy em{font-style:normal}
 .dy u{text-decoration:none;opacity:.55}
+.dy{padding:.6vmin 0;border-radius:2vmin}
+#hpanel{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:4vmin 0 6vmin;background:rgba(8,11,24,.95);border-radius:5vmin 5vmin 0 0;
+ -webkit-transform:translateY(105%);transform:translateY(105%);-webkit-transition:-webkit-transform .35s;transition:transform .35s;color:#fff}
+#hpanel.open{-webkit-transform:none;transform:none}
+.hh{display:flex;justify-content:space-between;align-items:flex-start;padding:0 5vmin;margin-bottom:3vmin}
+#hn{font-size:5vmin;font-weight:500}
+#hs{font-size:3.5vmin;opacity:.6;margin-top:.8vmin}
+#hx{border:0;background:none;font-size:6vmin;padding:1vmin 2vmin}
+#hrs{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 4vmin}
+.hr{flex:none;width:15vmin;text-align:center;padding:2vmin 0;border-radius:3vmin;font-size:3.6vmin;line-height:1.5}
+.hr.now{background:rgba(255,255,255,.16)}
+.hr b{display:block;font-weight:500;opacity:.8}
+.hr svg{display:block;width:8vmin;height:8vmin;margin:.5vmin auto}
+.hr em{font-style:normal;display:block;font-size:4.4vmin}
+.hr u{display:block;text-decoration:none;font-size:3vmin;color:#9fd0ff;min-height:4.5vmin}
 @media (orientation:landscape){
  #hm{font-size:38vh}#sec{font-size:7vh;margin-bottom:3.5vh}
  #mid{flex-direction:row;justify-content:space-between}
@@ -110,6 +125,7 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
  <div id="bulkbox"><textarea id="bulk" placeholder="Her satıra bir radyo:&#10;Power Türk | https://…/stream&#10;(M3U listesi de yapıştırılabilir)"></textarea><button id="bulkgo" class="chip">Listeye ekle</button></div>
  <p class="hint">Ses seviyesi: telefonun yan tuşları. Saate dokunursanız parlaklık değişir.</p>
 </div>
+<div id="hpanel"><div class="hh"><div><div id="hn"></div><div id="hs"></div></div><button id="hx">✕</button></div><div id="hrs"></div></div>
 <div id="toast"></div>
 <script>
 (function(){
@@ -196,7 +212,31 @@ function paintWx(){
    Math.round(d.temperature_2m_max[i])+'° <u>'+Math.round(d.temperature_2m_min[i])+'°</u></em></div>';
  }
  $('days').innerHTML=h;
+ var ch=$('days').children;
+ for(var k=0;k<ch.length;k++)(function(el,n){el.onclick=function(){showHours(n)}})(ch[k],k);
+ try{if(!HINT&&!localStorage.getItem('hh')){HINT=1;setTimeout(function(){toast('Güne dokunun: saatlik tahmin');sv('hh','1')},2500)}}catch(e){}
 }
+var HINT=0;
+function showHours(i){
+ var H=D&&D.hourly;if(!H||!H.time){toast('Saatlik veri yok');return}
+ var d=D.daily,p=d.time[i].split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);
+ var a=d.sunrise[i].split('T')[1].split(':'),b=d.sunset[i].split('T')[1].split(':');
+ var sr=parseInt(a[0],10)*60+parseInt(a[1],10),ss=parseInt(b[0],10)*60+parseInt(b[1],10);
+ var nowH=new Date().getHours(),h='',j,k,t,pr;
+ $('hn').textContent=(i?'':'Bugün · ')+GUN[dt.getDay()]+', '+dt.getDate()+' '+AY[dt.getMonth()];
+ $('hs').textContent='En yüksek '+Math.round(d.temperature_2m_max[i])+'° · En düşük '+Math.round(d.temperature_2m_min[i])+'° · '+wx(d.weather_code[i],false)[0];
+ for(j=0;j<24;j++){
+  k=i*24+j;if(k>=H.time.length)break;
+  t=j*60+30;pr=H.precipitation_probability[k]||0;
+  h+='<div class="hr'+(i===0&&j===nowH?' now':'')+'"><b>'+p2(j)+':00</b>'+ic(wx(H.weather_code[k],t<sr||t>ss)[1])+
+   '<em>'+Math.round(H.temperature_2m[k])+'°</em><u>'+(pr>=10?'%'+pr:'')+'</u></div>';
+ }
+ $('hrs').innerHTML=h;
+ $('panel').classList.remove('open');$('hpanel').classList.add('open');
+ var w=$('hrs').firstChild?$('hrs').firstChild.offsetWidth:0;
+ $('hrs').scrollLeft=Math.max(0,(i===0?nowH:6)-1)*w;
+}
+$('hx').onclick=function(){$('hpanel').classList.remove('open')};
 var rt=0;
 function fail(t){
  if(!D){$('cond').textContent='Hava durumu alınamadı (yeniden denemek için dokunun)';$('more').textContent=t}
@@ -205,7 +245,7 @@ function fail(t){
 function load(){
  var u='https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+
   '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m'+
-  '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=5';
+  '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&hourly=temperature_2m,weather_code,precipitation_probability&timezone=auto&forecast_days=5';
  var x=new XMLHttpRequest();
  x.open('GET',u);x.timeout=15000;
  x.onload=function(){
@@ -304,7 +344,7 @@ au.onplaying=function(){stat('Çalıyor')};
 au.onwaiting=function(){if(on)stat('Tampon dolduruluyor…')};
 au.onerror=function(){if(on&&au.getAttribute('src')){on=false;stat('Yayın açılamadı');label()}};
 $('pp').onclick=function(){on?stop():start()};
-$('mbtn').onclick=function(){$('panel').classList.toggle('open')};
+$('mbtn').onclick=function(){$('hpanel').classList.remove('open');$('panel').classList.toggle('open')};
 $('x').onclick=function(){$('panel').classList.remove('open')};
 $('slp').onclick=function(){slI=(slI+1)%4;slEnd=SL[slI]?Date.now()+SL[slI]*60000:0;$('slp').textContent='Uyku: '+(SL[slI]?SL[slI]+' dk':'Kapalı')};
 $('add').onclick=function(){
@@ -336,7 +376,7 @@ document.addEventListener('webkitfullscreenchange',fsChg);
 if(hasFS||isAnd){
  document.addEventListener('click',function(ev){
   var t=ev.target;
-  while(t&&t!==document){if(t.tagName==='BUTTON'||t.id==='panel'||t.id==='time'||t.id==='city')return;t=t.parentNode}
+  while(t&&t!==document){if(t.tagName==='BUTTON'||t.id==='panel'||t.id==='hpanel'||t.id==='time'||t.id==='city'||(t.getAttribute&&/\bdy\b/.test(t.getAttribute('class')||'')))return;t=t.parentNode}
   var n=Date.now();
   if(n-lt<400&&Math.abs(ev.clientX-lx)<40&&Math.abs(ev.clientY-ly)<40){lt=0;fsToggle()}
   else{lt=n;lx=ev.clientX;ly=ev.clientY}
