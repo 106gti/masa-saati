@@ -324,7 +324,7 @@ function fsOn(){return document.fullscreenElement||document.webkitFullscreenElem
 function fsIcon(){
  $('fsb').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+
   (fsOn()?'M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6':'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'"/></svg>'}
-var inApp=window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches);
+var inApp=window.matchMedia&&matchMedia('(display-mode: fullscreen)').matches;
 if((FE.requestFullscreen||FE.webkitRequestFullscreen)&&!inApp){
  $('fsb').style.display='flex';fsIcon();
  $('fsb').onclick=function(){
@@ -333,8 +333,18 @@ if((FE.requestFullscreen||FE.webkitRequestFullscreen)&&!inApp){
    else (FE.requestFullscreen||FE.webkitRequestFullscreen).call(FE);
   }catch(e){toast('Tam ekran açılamadı')}
  };
- document.addEventListener('fullscreenchange',fsIcon);
- document.addEventListener('webkitfullscreenchange',fsIcon);
+ function fsChg(){fsIcon();try{localStorage.setItem('fs',fsOn()?'1':'0')}catch(e){}}
+ document.addEventListener('fullscreenchange',fsChg);
+ document.addEventListener('webkitfullscreenchange',fsChg);
+ var want=false;try{want=localStorage.getItem('fs')==='1'}catch(e){}
+ if(want){
+  toast('Tam ekran için ekrana bir kez dokunun');
+  var re=function(){
+   document.removeEventListener('click',re,true);
+   try{if(!fsOn())(FE.requestFullscreen||FE.webkitRequestFullscreen).call(FE)}catch(e){}
+  };
+  document.addEventListener('click',re,true);
+ }
 }
 function parseList(t){
  var L=t.split(/\r?\n/),out=[],nm='',i,s,m,u,n;
