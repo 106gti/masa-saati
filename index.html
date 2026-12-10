@@ -26,8 +26,11 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 #date{font-size:4.8vmin;font-weight:400}
 #city{font-size:3.4vmin;opacity:.65;margin-top:.8vmin}
 #tr{display:flex;align-items:center}
-#moon{margin-right:3vmin}
-#moon svg{display:block;width:6.5vmin;height:6.5vmin}
+#moon{margin-right:3vmin;text-align:center}
+#moon svg{display:block;width:6.5vmin;height:6.5vmin;margin:0 auto}
+#moon span{display:block;font-size:2.6vmin;opacity:.7;margin-top:.4vmin;white-space:nowrap}
+#ico svg{display:block;width:15vmin;height:15vmin}
+.dy span svg{display:block;width:6.5vmin;height:6.5vmin;margin:0 auto}
 #mbtn{width:11vmin;height:11vmin;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);font-size:5.5vmin}
 #mbtn.live{background:#fff;color:#0b1330;text-shadow:none;-webkit-animation:pulse 2.4s infinite;animation:pulse 2.4s infinite}
 @-webkit-keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%{box-shadow:0 0 0 3vmin rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
@@ -99,7 +102,7 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 </div>
 <div id="panel">
  <div class="ph"><div><div id="rn">—</div><div id="rs">Bir radyo seçin</div></div><button id="x">✕</button></div>
- <div class="ctl"><button id="pp" class="big"></button><button id="slp" class="chip">💤 Kapalı</button></div>
+ <div class="ctl"><button id="pp" class="big"></button><button id="slp" class="chip">Uyku: Kapalı</button></div>
  <div id="chips"></div>
  <div class="ft"><button id="add" class="chip">+ Radyo ekle</button><button id="bk" class="chip">Liste yapıştır</button><button id="clr" class="chip">Eklenenleri sil</button></div>
  <div id="bulkbox"><textarea id="bulk" placeholder="Her satıra bir radyo:&#10;Power Türk | https://…/stream&#10;(M3U listesi de yapıştırılabilir)"></textarea><button id="bulkgo" class="chip">Listeye ekle</button></div>
@@ -145,32 +148,46 @@ function sky(){
 }
 
 /* ---------- Hava durumu ---------- */
+var CL='M7 19a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 9.5 4.5 4.5 0 0 1 17.5 19z';
+function ic(k){
+ var c=function(t){return'<path '+(t?'transform="'+t+'" ':'')+'d="'+CL+'" fill="#fff" fill-opacity=".95"/>'},
+ MO='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',b='';
+ if(k==='sun')b='<circle cx="12" cy="12" r="4.2" fill="#ffd54a"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" stroke="#ffd54a" stroke-width="1.8" stroke-linecap="round"/>';
+ else if(k==='moon')b='<path d="'+MO+'" fill="#ffecd2"/>';
+ else if(k==='pcd')b='<circle cx="8" cy="8" r="3.4" fill="#ffd54a"/><path d="M8 1.8v1.5M1.8 8h1.5M3.6 3.6l1 1M12.4 3.6l-1 1" stroke="#ffd54a" stroke-width="1.5" stroke-linecap="round"/>'+c('translate(3.5 4) scale(.8)');
+ else if(k==='pcn')b='<path transform="scale(.62)" d="'+MO+'" fill="#ffecd2"/>'+c('translate(3.5 4) scale(.8)');
+ else if(k==='fog')b=c('translate(0 -3)')+'<path d="M5 17.5h14M7.5 21h9" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>';
+ else if(k==='rain')b=c('translate(0 -3)')+'<path d="M8 17.5l-1 3M12 17.5l-1 3M16 17.5l-1 3" stroke="#9fd0ff" stroke-width="1.7" stroke-linecap="round"/>';
+ else if(k==='snow')b=c('translate(0 -3)')+'<circle cx="8" cy="18.5" r="1.1" fill="#fff"/><circle cx="12" cy="21" r="1.1" fill="#fff"/><circle cx="16" cy="18.5" r="1.1" fill="#fff"/>';
+ else if(k==='storm')b=c('translate(0 -3)')+'<path d="M13 14.5l-3.5 5H12l-1.2 4 4.4-6h-2.7l1.2-3z" fill="#ffd54a"/>';
+ else b=c('');
+ return'<svg viewBox="0 0 24 24">'+b+'</svg>'}
 function wx(c,n){
- if(c===0)return['Açık',n?'🌙':'☀️'];
- if(c===1)return['Çoğunlukla açık',n?'🌙':'🌤️'];
- if(c===2)return['Parçalı bulutlu',n?'☁️':'⛅'];
- if(c===3)return['Kapalı','☁️'];
- if(c===45||c===48)return['Sisli','🌫️'];
- if(c>=51&&c<=57)return['Çisenti','🌦️'];
- if(c>=61&&c<=67)return[c===65?'Şiddetli yağmur':'Yağmurlu','🌧️'];
- if(isSnow(c))return['Karlı','🌨️'];
- if(c>=80&&c<=82)return['Sağanak yağış','🌧️'];
- if(c>=95)return['Gök gürültülü fırtına','⛈️'];
- return['—','🌡️']}
+ if(c===0)return['Açık',n?'moon':'sun'];
+ if(c===1)return['Çoğunlukla açık',n?'moon':'pcd'];
+ if(c===2)return['Parçalı bulutlu',n?'pcn':'pcd'];
+ if(c===3)return['Kapalı','cloud'];
+ if(c===45||c===48)return['Sisli','fog'];
+ if(c>=51&&c<=57)return['Çisenti','rain'];
+ if(c>=61&&c<=67)return[c===65?'Şiddetli yağmur':'Yağmurlu','rain'];
+ if(isSnow(c))return['Karlı','snow'];
+ if(c>=80&&c<=82)return['Sağanak yağış','rain'];
+ if(c>=95)return['Gök gürültülü fırtına','storm'];
+ return['—','cloud']}
 function paintWx(){
  var c=D.current,d=D.daily;CODE=c.weather_code;
  var a=d.sunrise[0].split('T')[1].split(':'),b=d.sunset[0].split('T')[1].split(':');
  SR=parseInt(a[0],10)*60+parseInt(a[1],10);SS=parseInt(b[0],10)*60+parseInt(b[1],10);
  sky();
  var w=wx(CODE,NIGHT);
- $('ico').textContent=w[1];$('temp').textContent=Math.round(c.temperature_2m)+'°';$('cond').textContent=w[0];
+ $('ico').innerHTML=ic(w[1]);$('temp').textContent=Math.round(c.temperature_2m)+'°';$('cond').textContent=w[0];
  $('more').innerHTML='Hissedilen '+Math.round(c.apparent_temperature)+'° · Nem %'+Math.round(c.relative_humidity_2m)+
   '<br>Rüzgâr '+Math.round(c.wind_speed_10m)+' km/sa · Yağış %'+(d.precipitation_probability_max[0]||0)+
-  '<br>🌅 '+hm(SR)+'&nbsp;&nbsp; 🌇 '+hm(SS);
+  '<br>Gün doğumu '+hm(SR)+' · Batımı '+hm(SS);
  var h='';
  for(var i=0;i<d.time.length;i++){
   var p=d.time[i].split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);
-  h+='<div class="dy"><b>'+(i?GK[dt.getDay()]:'Bugün')+'</b><span>'+wx(d.weather_code[i],false)[1]+'</span><em>'+
+  h+='<div class="dy"><b>'+(i?GK[dt.getDay()]:'Bugün')+'</b><span>'+ic(wx(d.weather_code[i],false)[1])+'</span><em>'+
    Math.round(d.temperature_2m_max[i])+'° <u>'+Math.round(d.temperature_2m_min[i])+'°</u></em></div>';
  }
  $('days').innerHTML=h;
@@ -237,8 +254,9 @@ function frame(t){
 /* ---------- Ay evresi ---------- */
 function moon(){
  var P=29.530588853,d=(Date.now()-Date.UTC(2000,0,6,18,14))/864e5,f=(((d%P)+P)%P)/P;
- var k=Math.cos(f*6.2832),rx=Math.abs(k)*10,w=f<.5,sw=w?(k>0?0:1):(k>0?1:0);
- return'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,.18)"/><path d="M12 2A10 10 0 0 '+(w?1:0)+' 12 22A'+rx.toFixed(2)+' 10 0 0 '+sw+' 12 2Z" fill="#ffecd2"/></svg>'}
+ var k=Math.cos(f*6.2832),rx=Math.abs(k)*10,w=f<.5,sw=w?(k>0?0:1):(k>0?1:0),
+  nm=['Yeni ay','Hilal','İlk dördün','Şişkin ay','Dolunay','Şişkin ay','Son dördün','Hilal'][Math.floor(f*8+.5)%8];
+ return'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.6)" stroke-width="1"/><path d="M12 2A10 10 0 0 '+(w?1:0)+' 12 22A'+rx.toFixed(2)+' 10 0 0 '+sw+' 12 2Z" fill="#ffecd2"/></svg><span>'+nm+'</span>'}
 
 /* ---------- Radyo ---------- */
 var ST=[
@@ -283,7 +301,7 @@ au.onerror=function(){if(on&&au.getAttribute('src')){on=false;stat('Yayın açı
 $('pp').onclick=function(){on?stop():start()};
 $('mbtn').onclick=function(){$('panel').classList.toggle('open')};
 $('x').onclick=function(){$('panel').classList.remove('open')};
-$('slp').onclick=function(){slI=(slI+1)%4;slEnd=SL[slI]?Date.now()+SL[slI]*60000:0;$('slp').textContent='💤 '+(SL[slI]?SL[slI]+' dk':'Kapalı')};
+$('slp').onclick=function(){slI=(slI+1)%4;slEnd=SL[slI]?Date.now()+SL[slI]*60000:0;$('slp').textContent='Uyku: '+(SL[slI]?SL[slI]+' dk':'Kapalı')};
 $('add').onclick=function(){
  var n=prompt('Radyo adı:');if(!n)return;
  var u=prompt('Yayın adresi (mp3/aac akışı, https://…):');if(!u||!/^https?:\/\//.test(u))return;
@@ -330,8 +348,8 @@ function tick(){
  if(first||s===0){$('date').textContent=GUN[n.getDay()]+', '+n.getDate()+' '+AY[n.getMonth()];$('moon').innerHTML=moon()}
  if(slEnd){
   var r=slEnd-Date.now();
-  if(r<=0){slEnd=0;slI=0;stop();$('slp').textContent='💤 Kapalı'}
-  else $('slp').textContent='💤 '+Math.ceil(r/60000)+' dk';
+  if(r<=0){slEnd=0;slI=0;stop();$('slp').textContent='Uyku: Kapalı'}
+  else $('slp').textContent='Uyku: '+Math.ceil(r/60000)+' dk';
  }
  first=false;
 }
