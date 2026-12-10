@@ -28,8 +28,6 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 #date{font-size:4.8vmin;font-weight:400}
 #city{font-size:3.4vmin;opacity:.65;margin-top:.8vmin;padding:1vmin 3vmin 1vmin 0}
 #tr{display:flex;align-items:center}
-#fsb{display:none;align-items:center;justify-content:center;width:11vmin;height:11vmin;margin-right:2.5vmin;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
-#fsb svg{width:5.4vmin;height:5.4vmin}
 #moon{margin-right:3vmin;text-align:center}
 #moon svg{display:block;width:6.5vmin;height:6.5vmin;margin:0 auto}
 #moon span{display:block;font-size:2.6vmin;opacity:.7;margin-top:.4vmin;white-space:nowrap}
@@ -92,7 +90,7 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 <div id="app">
  <div id="top">
   <div><div id="date"></div><div id="city"></div></div>
-  <div id="tr"><span id="moon"></span><button id="fsb" aria-label="Tam ekran"></button><button id="mbtn">♪</button></div>
+  <div id="tr"><span id="moon"></span><button id="mbtn">♪</button></div>
  </div>
  <div id="mid">
   <div id="time"><div id="hm">00<i>:</i>00</div><div id="sec">00</div></div>
@@ -321,34 +319,31 @@ $('time').onclick=function(){
  toast(['Parlaklık: otomatik','Parlaklık: normal','Parlaklık: kısık','Parlaklık: çok kısık'][dimI+1]);
 };
 
-/* ---------- Tam ekran ---------- */
-var FE=document.documentElement;
+/* ---------- Tam ekran: boş alana çift dokunma ---------- */
+var FE=document.documentElement,lt=0,lx=0,ly=0;
+var hasFS=!!(FE.requestFullscreen||FE.webkitRequestFullscreen),isAnd=/Android/i.test(navigator.userAgent);
 function fsOn(){return document.fullscreenElement||document.webkitFullscreenElement}
-function fsIcon(){
- $('fsb').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+
-  (fsOn()?'M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6':'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'"/></svg>'}
-var hasFS=!!(FE.requestFullscreen||FE.webkitRequestFullscreen);
-if(hasFS||/Android/i.test(navigator.userAgent)){
- $('fsb').style.display='flex';fsIcon();
- $('fsb').onclick=function(){
-  if(!hasFS){toast('Bu modda tam ekran desteklenmiyor');return}
-  try{
-   if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
-   else (FE.requestFullscreen||FE.webkitRequestFullscreen).call(FE);
-  }catch(e){toast('Tam ekran açılamadı')}
- };
- function fsChg(){fsIcon();try{localStorage.setItem('fs',fsOn()?'1':'0')}catch(e){}}
- document.addEventListener('fullscreenchange',fsChg);
- document.addEventListener('webkitfullscreenchange',fsChg);
- var want=false;try{want=localStorage.getItem('fs')==='1'}catch(e){}
- if(want){
-  toast('Tam ekran için ekrana bir kez dokunun');
-  var re=function(){
-   document.removeEventListener('click',re,true);
-   try{if(!fsOn())(FE.requestFullscreen||FE.webkitRequestFullscreen).call(FE)}catch(e){}
-  };
-  document.addEventListener('click',re,true);
- }
+function fsToggle(){
+ if(!hasFS){toast('Bu cihazda tam ekran desteklenmiyor');return}
+ try{
+  if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  else (FE.requestFullscreen||FE.webkitRequestFullscreen).call(FE);
+ }catch(e){toast('Tam ekran açılamadı')}
+}
+function fsChg(){try{localStorage.setItem('fs',fsOn()?'1':'0')}catch(e){}}
+document.addEventListener('fullscreenchange',fsChg);
+document.addEventListener('webkitfullscreenchange',fsChg);
+if(hasFS||isAnd){
+ document.addEventListener('click',function(ev){
+  var t=ev.target;
+  while(t&&t!==document){if(t.tagName==='BUTTON'||t.id==='panel'||t.id==='time'||t.id==='city')return;t=t.parentNode}
+  var n=Date.now();
+  if(n-lt<400&&Math.abs(ev.clientX-lx)<40&&Math.abs(ev.clientY-ly)<40){lt=0;fsToggle()}
+  else{lt=n;lx=ev.clientX;ly=ev.clientY}
+ });
+ var want=false,seen=false;
+ try{want=localStorage.getItem('fs')==='1';seen=localStorage.getItem('fsh')==='1'}catch(e){}
+ if(want||!seen){toast('Tam ekran için boş alana çift dokunun');sv('fsh','1')}
 }
 function parseList(t){
  var L=t.split(/\r?\n/),out=[],nm='',i,s,m,u,n;
