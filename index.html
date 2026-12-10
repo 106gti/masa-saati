@@ -239,6 +239,16 @@ function showHours(i){
  $('hrs').scrollLeft=Math.max(0,(i===0?nowH:6)-1)*w;
 }
 $('hx').onclick=function(){$('hpanel').classList.remove('open')};
+var CLOSED=0;
+document.addEventListener('click',function(ev){
+ var t=ev.target,r=$('panel'),h=$('hpanel');
+ if(!r.classList.contains('open')&&!h.classList.contains('open'))return;
+ while(t&&t!==document){
+  if(t.id==='panel'||t.id==='hpanel'||t.id==='mbtn'||(t.getAttribute&&/\bdy\b/.test(t.getAttribute('class')||'')))return;
+  t=t.parentNode;
+ }
+ r.classList.remove('open');h.classList.remove('open');CLOSED=1;
+});
 var rt=0;
 function fail(t){
  if(!D){$('cond').textContent='Hava durumu alınamadı (yeniden denemek için dokunun)';$('more').textContent=t}
@@ -432,6 +442,7 @@ document.addEventListener('fullscreenchange',fsChg);
 document.addEventListener('webkitfullscreenchange',fsChg);
 if(hasFS||isAnd){
  document.addEventListener('click',function(ev){
+  if(CLOSED){CLOSED=0;lt=0;return}
   var t=ev.target;
   while(t&&t!==document){if(t.tagName==='BUTTON'||t.id==='panel'||t.id==='hpanel'||t.id==='time'||t.id==='city'||(t.getAttribute&&/\bdy\b/.test(t.getAttribute('class')||'')))return;t=t.parentNode}
   var n=Date.now();
