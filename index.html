@@ -26,6 +26,9 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 .night #app{color:rgba(255,236,210,.9)}
 #top{display:flex;justify-content:space-between;align-items:flex-start}
 #date{font-size:4.8vmin;font-weight:400}
+#dw{display:inline-block;max-width:100%}
+#sub{display:flex;justify-content:space-between;align-items:center}
+#yr{font-size:3.4vmin;opacity:.85;margin:.8vmin 0 0 3vmin;padding:1vmin 0}
 #np{font-size:3.4vmin;opacity:.85;margin-top:1vmin;max-width:100%;line-height:1.35;max-height:2.8em;overflow:hidden}
 #top{flex-wrap:wrap}
 #tl{flex:1 1 0;min-width:0;order:1}
@@ -131,7 +134,7 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 <div id="dim"></div>
 <div id="app">
  <div id="top">
-  <div id="tl"><div id="date"></div><div id="city"></div></div>
+  <div id="tl"><div id="dw"><div id="date"></div><div id="sub"><div id="city"></div><div id="yr"></div></div></div></div>
   <div id="tc">
    <div id="mp"><button id="mpv" class="mpb" aria-label="Önceki radyo"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM20 5v14L9 12z" fill="currentColor"/></svg></button><button id="mpp" class="mpb mpbig" aria-label="Çal / durdur"></button><button id="mpx" class="mpb" aria-label="Sonraki radyo"><svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM4 5v14l11-7z" fill="currentColor"/></svg></button></div>
    <div id="mr"><span id="mpn"></span><span id="eq"><i></i><i></i><i></i></span></div>
@@ -522,7 +525,7 @@ function tick(){
  $('hm').innerHTML=p2(n.getHours())+'<i'+(s%2?' class="o"':'')+'>:</i>'+p2(n.getMinutes());
  $('sec').textContent=p2(s);
  if(first||s%15===0)sky();
- if(first||s===0){$('date').textContent=GUN[n.getDay()]+', '+n.getDate()+' '+AY[n.getMonth()];$('moon').innerHTML=moon()}
+ if(first||s===0){$('date').textContent=GUN[n.getDay()]+', '+n.getDate()+' '+AY[n.getMonth()];$('yr').textContent=n.getFullYear();$('moon').innerHTML=moon()}
  if(slEnd){
   var r=slEnd-Date.now();
   if(r<=0){slEnd=0;slI=0;stop();$('slp').textContent='Uyku: Kapalı'}
