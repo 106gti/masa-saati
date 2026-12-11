@@ -26,15 +26,19 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 .night #app{color:rgba(255,236,210,.9)}
 #top{display:flex;justify-content:space-between;align-items:flex-start}
 #date{font-size:4.8vmin;font-weight:400}
-#np{font-size:3.4vmin;opacity:.85;margin-top:1vmin;line-height:1.35;max-height:2.8em;overflow:hidden}
-#tl{min-width:0;max-width:calc(100% - 24vmin)}
-#mp{display:flex;align-items:center;margin-top:1.6vmin}
-.mpb{flex:none;display:flex;align-items:center;justify-content:center;width:8.5vmin;height:8.5vmin;margin-right:1.6vmin;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
+#np{font-size:3.4vmin;opacity:.85;margin-top:1vmin;max-width:100%;line-height:1.35;max-height:2.8em;overflow:hidden}
+#top{flex-wrap:wrap}
+#tl{flex:1 1 0;min-width:0;order:1}
+#tr{order:2}
+#tc{order:3;width:100%;margin-top:2vmin;display:flex;flex-direction:column;align-items:center;text-align:center}
+#mp{display:flex;align-items:center;justify-content:center}
+#mr{display:flex;align-items:center;justify-content:center;margin-top:1.2vmin;max-width:100%}
+.mpb{flex:none;display:flex;align-items:center;justify-content:center;width:8.5vmin;height:8.5vmin;margin:0 .8vmin;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
 .mpb svg{width:4vmin;height:4vmin}
 .mpb.mpbig{width:10vmin;height:10vmin}
 .mpb.mpbig svg{width:4.6vmin;height:4.6vmin}
 .mpb.mpbig.live{background:#fff;color:#0b1330;text-shadow:none}
-#mpn{min-width:0;margin-left:.8vmin;font-size:3.5vmin;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mpn{min-width:0;max-width:40vw;font-size:3.5vmin;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #eq{flex:none;display:none;align-items:flex-end;height:3.4vmin;margin-left:1.6vmin}
 #eq.on{display:flex}
 #eq i{display:block;width:.8vmin;height:30%;margin-right:.5vmin;background:currentColor;border-radius:.4vmin;-webkit-animation:eq .9s infinite;animation:eq .9s infinite}
@@ -42,6 +46,12 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 #eq i:nth-child(3){-webkit-animation-delay:.6s;animation-delay:.6s}
 @-webkit-keyframes eq{0%,100%{height:30%}50%{height:100%}}
 @keyframes eq{0%,100%{height:30%}50%{height:100%}}
+@media (orientation:landscape){
+ #top{flex-wrap:nowrap}
+ #tl,#tr,#tc{order:0}
+ #tc{width:auto;flex:none;max-width:50vw;margin-top:0}
+ #tr{flex:1 1 0;justify-content:flex-end}
+}
 #rt{font-size:3.8vmin;margin-top:1vmin;opacity:.9}
 #city{font-size:3.4vmin;opacity:.65;margin-top:.8vmin;padding:1vmin 3vmin 1vmin 0}
 #tr{display:flex;align-items:center}
@@ -121,9 +131,12 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;color:inherit
 <div id="dim"></div>
 <div id="app">
  <div id="top">
-  <div id="tl"><div id="date"></div><div id="city"></div>
-   <div id="mp"><button id="mpv" class="mpb" aria-label="Önceki radyo"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM20 5v14L9 12z" fill="currentColor"/></svg></button><button id="mpp" class="mpb mpbig" aria-label="Çal / durdur"></button><button id="mpx" class="mpb" aria-label="Sonraki radyo"><svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM4 5v14l11-7z" fill="currentColor"/></svg></button><span id="mpn"></span><span id="eq"><i></i><i></i><i></i></span></div>
-   <div id="np"></div></div>
+  <div id="tl"><div id="date"></div><div id="city"></div></div>
+  <div id="tc">
+   <div id="mp"><button id="mpv" class="mpb" aria-label="Önceki radyo"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM20 5v14L9 12z" fill="currentColor"/></svg></button><button id="mpp" class="mpb mpbig" aria-label="Çal / durdur"></button><button id="mpx" class="mpb" aria-label="Sonraki radyo"><svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM4 5v14l11-7z" fill="currentColor"/></svg></button></div>
+   <div id="mr"><span id="mpn"></span><span id="eq"><i></i><i></i><i></i></span></div>
+   <div id="np"></div>
+  </div>
   <div id="tr"><span id="moon"></span><button id="mbtn">♪</button></div>
  </div>
  <div id="mid">
